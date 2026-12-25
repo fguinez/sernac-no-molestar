@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -59,7 +60,10 @@ class BlockCases:
         no_molestar.companies = list(results)
         no_molestar.companies_entered = 0
         output = io.StringIO()
-        with patch('main.WebDriverWait'), contextlib.redirect_stdout(output):
+        # Sin colores, para comparar el texto aunque se defina FORCE_COLOR
+        with patch('main.WebDriverWait'), patch.dict(os.environ, {'NO_COLOR': '1'}), \
+                contextlib.redirect_stdout(output):
+            os.environ.pop('FORCE_COLOR', None)
             self.block(no_molestar)
         self.output = output.getvalue()
         return no_molestar
@@ -97,12 +101,19 @@ class BlockCases:
         self.assertIn(f'No encontrado: {COMPANY}', self.output)
 
     def test_near_match(self):
-        '''Una coincidencia parcial se omite y se informa.'''
-        no_molestar = self.run_block({COMPANY: [OTHER_COMPANY]})
+        '''Un nombre más largo, más corto o con otras mayúsculas se omite y se informa.'''
+        cases = [
+            (COMPANY, OTHER_COMPANY),
+            (OTHER_COMPANY, COMPANY),
+            (COMPANY, COMPANY.upper()),
+        ]
+        for company, result in cases:
+            with self.subTest(company=company, result=result):
+                no_molestar = self.run_block({company: [result]})
 
-        self.assert_nothing_entered(no_molestar)
-        self.assertIn(f'Omitido, sin coincidencia exacta: {COMPANY}', self.output)
-        self.assertIn(f'(no se agregó): {OTHER_COMPANY}', self.output)
+                self.assert_nothing_entered(no_molestar)
+                self.assertIn(f'Omitido, sin coincidencia exacta: {company}', self.output)
+                self.assertIn(f'(no se agregó): {result}', self.output)
 
     def test_mixed_results(self):
         '''Solo se cuentan las compañías ingresadas, y el recorrido continúa.'''
