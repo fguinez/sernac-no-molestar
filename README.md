@@ -28,7 +28,7 @@ pip install -r requirements.txt
    python main.py
    ```
 
-   Solo se ingresan las empresas cuyo nombre coincide exactamente con el del Sernac. Las demás se omiten y se informan en la consola junto al primer resultado encontrado, para que puedas corregir el nombre en tu archivo de empresas.
+   Solo se ingresan las empresas cuyo nombre coincide exactamente con el del Sernac. Las demás se omiten y se informan en la consola (con el primer resultado, si hubo alguno parecido), para que puedas corregir el nombre en tu archivo de empresas.
 
 ## Pruebas
 
