@@ -1,5 +1,3 @@
-from audioop import reverse
-from attr import attr
 from termcolor import cprint
 
 

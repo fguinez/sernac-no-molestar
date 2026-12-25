@@ -1,11 +1,8 @@
-from email import message
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, WebDriverException
-from webdriver_manager.chrome import ChromeDriverManager
 from dotenv import dotenv_values
 import messages
 import os
@@ -24,8 +21,7 @@ else:
 class NoMolestar:
     def __init__(self, companies_filename='empresas.txt', data_filename='data.txt'):
         messages.charging_drivers()
-        self.service = Service(ChromeDriverManager(log_level=0).install())
-        self.driver = webdriver.Chrome(service=self.service)
+        self.driver = webdriver.Chrome()
         messages.OK()
         self.config = dotenv_values(f"{application_path}{data_filename}")
         self.rut = self.search_config('RUT')
