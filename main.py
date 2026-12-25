@@ -185,14 +185,20 @@ class NoMolestar:
                     result.click()
                     found = True
                     break
-            if found:
-                messages.enter_company(company, i+1, self.n_companies)
-            else:
+            if not found:
+                # Se omite para no bloquear una empresa distinta a la solicitada
                 company_alt = results[0].text
                 messages.not_found_company_exactly(company, company_alt, i+1, self.n_companies)
+                company_selector.click()
+                continue
+            messages.enter_company(company, i+1, self.n_companies)
             # Añade la compañía seleccionada
             add_company_button.click()
             self.companies_entered += 1
+        # No envía el formulario si no se ingresó ninguna compañía
+        if not self.companies_entered:
+            messages.no_companies_entered()
+            return
         # Agrega compañías
         self.driver.find_element(
             By.XPATH, '/html/body/div/form/div/div/div[3]/button').click()
@@ -246,14 +252,20 @@ class NoMolestar:
                     result.click()
                     found = True
                     break
-            if found:
-                messages.enter_company(company, i+1, self.n_companies)
-            else:
+            if not found:
+                # Se omite para no bloquear una empresa distinta a la solicitada
                 company_alt = results[0].text
                 messages.not_found_company_exactly(company, company_alt, i+1, self.n_companies)
+                company_selector.click()
+                continue
+            messages.enter_company(company, i+1, self.n_companies)
             # Añade la compañía seleccionada
             add_company_button.click()
             self.companies_entered += 1
+        # No envía el formulario si no se ingresó ninguna compañía
+        if not self.companies_entered:
+            messages.no_companies_entered()
+            return
         # Agrega compañías
         self.driver.find_element(By.ID, 'fake-continuar').click()
         WebDriverWait(self.driver, 20).until(
