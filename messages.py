@@ -1,5 +1,3 @@
-from audioop import reverse
-from attr import attr
 from termcolor import cprint
 
 
@@ -100,11 +98,10 @@ def not_found_company(company, i, total):
     accountant(i, total)
 
 def not_found_company_exactly(company, company_alt, i, total):
-    cprint(f"{i}. No encontrado: ", 'yellow', attrs=['bold'], end='')   
+    cprint(f"{i}. Omitido, sin coincidencia exacta: ", 'yellow', attrs=['bold'], end='')
     print(company)
-    cprint(f"{' '*len(str(i))}  Agregado ", 'yellow', end='')   
-    print(company_alt, end='')
-    cprint(f" en su lugar", 'yellow')
+    cprint(f"{' '*len(str(i))}  Primer resultado (no se agregó): ", 'yellow', end='')
+    print(company_alt)
     accountant(i, total)
 
 def accountant(i, total):
@@ -113,6 +110,11 @@ def accountant(i, total):
 def success(n):
     print('\n')
     cprint(f"¡{n} compañías bloqueadas con éxito!".center(50), 'green', attrs=['bold'])
+
+def no_companies_entered():
+    print('\n')
+    cprint("No se ingresó ninguna compañía", 'yellow', attrs=['bold'])
+    cprint("No se envió ninguna solicitud de bloqueo", 'yellow', attrs=['bold'])
 
 def end():
     print("""

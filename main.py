@@ -1,11 +1,8 @@
-from email import message
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, WebDriverException
-from webdriver_manager.chrome import ChromeDriverManager
 from dotenv import dotenv_values
 import messages
 import os
@@ -24,8 +21,7 @@ else:
 class NoMolestar:
     def __init__(self, companies_filename='empresas.txt', data_filename='data.txt'):
         messages.charging_drivers()
-        self.service = Service(ChromeDriverManager(log_level=0).install())
-        self.driver = webdriver.Chrome(service=self.service)
+        self.driver = webdriver.Chrome()
         messages.OK()
         self.config = dotenv_values(f"{application_path}{data_filename}")
         self.rut = self.search_config('RUT')
@@ -189,14 +185,20 @@ class NoMolestar:
                     result.click()
                     found = True
                     break
-            if found:
-                messages.enter_company(company, i+1, self.n_companies)
-            else:
+            if not found:
+                # Se omite para no bloquear una empresa distinta a la solicitada
                 company_alt = results[0].text
                 messages.not_found_company_exactly(company, company_alt, i+1, self.n_companies)
+                company_selector.click()
+                continue
+            messages.enter_company(company, i+1, self.n_companies)
             # Añade la compañía seleccionada
             add_company_button.click()
             self.companies_entered += 1
+        # No envía el formulario si no se ingresó ninguna compañía
+        if not self.companies_entered:
+            messages.no_companies_entered()
+            return
         # Agrega compañías
         self.driver.find_element(
             By.XPATH, '/html/body/div/form/div/div/div[3]/button').click()
@@ -250,14 +252,20 @@ class NoMolestar:
                     result.click()
                     found = True
                     break
-            if found:
-                messages.enter_company(company, i+1, self.n_companies)
-            else:
+            if not found:
+                # Se omite para no bloquear una empresa distinta a la solicitada
                 company_alt = results[0].text
                 messages.not_found_company_exactly(company, company_alt, i+1, self.n_companies)
+                company_selector.click()
+                continue
+            messages.enter_company(company, i+1, self.n_companies)
             # Añade la compañía seleccionada
             add_company_button.click()
             self.companies_entered += 1
+        # No envía el formulario si no se ingresó ninguna compañía
+        if not self.companies_entered:
+            messages.no_companies_entered()
+            return
         # Agrega compañías
         self.driver.find_element(By.ID, 'fake-continuar').click()
         WebDriverWait(self.driver, 20).until(
