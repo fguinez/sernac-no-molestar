@@ -1,6 +1,6 @@
 import contextlib
 import io
-import os
+import re
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -60,12 +60,10 @@ class BlockCases:
         no_molestar.companies = list(results)
         no_molestar.companies_entered = 0
         output = io.StringIO()
-        # Sin colores, para comparar el texto aunque se defina FORCE_COLOR
-        with patch('main.WebDriverWait'), patch.dict(os.environ, {'NO_COLOR': '1'}), \
-                contextlib.redirect_stdout(output):
-            os.environ.pop('FORCE_COLOR', None)
+        with patch('main.WebDriverWait'), contextlib.redirect_stdout(output):
             self.block(no_molestar)
-        self.output = output.getvalue()
+        # Quita los colores, que termcolor incluye si se define FORCE_COLOR
+        self.output = re.sub(r'\x1b\[\d+m', '', output.getvalue())
         return no_molestar
 
     def clicks(self, selector):
